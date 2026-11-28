@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RIDGELINE · 黑松山径</title>
+<link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="brand"><b>RIDGELINE</b>黑松山径</div>
+  <div id="fps">-- fps</div>
+  <div id="cp" class="hidden"></div>
+  <div id="drift" class="hidden"><b id="drift-ang">0°</b><span id="drift-dist">0 m</span><span id="drift-score">0</span><small id="drift-best">最佳 0</small></div>
+  <div id="launch" class="hidden">LAUNCH READY</div>
+  <div id="sprint" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <div id="telemetry" class="hidden"></div>
+  <div id="minimap-wrap"><canvas id="minimap" width="220" height="220"></canvas></div>
+  <div id="cluster">
+    <div id="speed">0</div>
+    <div id="unit">KM/H</div>
+    <div id="gear">1</div>
+    <div id="mode">AUTO</div>
+  </div>
+  <div id="rpm"><i id="rpmbar"></i></div>
+  <div id="pills">
+    <span id="drive">四驱</span>
+    <span id="range">H</span>
+    <span id="diff">开放</span>
+    <span id="fuel">0 L/100</span>
+    <span id="weather">晴</span>
+  </div>
+</div>
+<div id="clickstart">点击画面或按任意键开始</div>
+<div id="handbook" class="overlay hidden">
+  <div class="panel">
+    <h2>驾驶手册</h2>
+    <p>铜金色 V8 Biturbo 越野座驾。8 速变速箱，前驱 / 后驱 / 四驱，纯本地运行，进度保存在这台浏览器里。</p>
+    <table>
+      <tr><td>W / ↑</td><td>油门</td></tr>
+      <tr><td>S / ↓</td><td>刹车。按住刹车即可在 1 挡与 R 之间切换，不必等车完全停稳（25 km/h 以内）。</td></tr>
+      <tr><td>A D / ← →</td><td>转向。高速转角会变小，松手有回正；漂移中反打更跟手。</td></tr>
+      <tr><td>Q / E</td><td>降挡 / 升挡。1–8 挡行驶、滑行、漂移中都能换，不用踩刹车。降挡会补油并回火。自动模式下按 Q 或 E 立刻改为手动。</td></tr>
+      <tr><td>Q（1 挡）</td><td>没踩刹车不会进倒挡，并提示「踩刹车切入倒挡」。踩住刹车、车速 25 km/h 以下即可挂 R。R 挡踩刹车按 E 回到 1 挡。换向后给油，驱动轮直接输出反向动力。</td></tr>
+      <tr><td>M</td><td>自动 / 手动。自动刹车时会更快退回低挡。</td></tr>
+      <tr><td>空格</td><td>手刹。中高速转向时短按，后轮卸抓地，车尾甩出。速度高于约 12 km/h 时始终是后轮手刹起漂。</td></tr>
+      <tr><td>空格 + W</td><td>静止或 10 km/h 以下：前驱烧胎（后轮锁死、前轮空转）；后驱 Line-Lock（前轮咬死、后轮打转，转速约 4800–6000）；四驱弹射，转速稳住在 4500–5200，屏幕出现 LAUNCH READY。松手刹瞬间放走。</td></tr>
+      <tr><td>F</td><td>前驱 / 后驱 / 四驱。</td></tr>
+      <tr><td>L</td><td>低速分动箱。35 km/h 以下可切换，爬坡和脱困扭矩更大。</td></tr>
+      <tr><td>X</td><td>差速锁。未锁止时，悬空或打滑的一侧会疯转，着地轮几乎没劲；锁止后转速同步，抓地轮把车拉出去。</td></tr>
+      <tr><td>V</td><td>底盘低 / 标准 / 高。过高障碍和交叉轴时升高，铺装弯道可以放低。</td></tr>
+      <tr><td>B</td><td>四轮遥测：抓地 / 打滑 / 烧胎 / 悬空、轮载、轮速、滑移，以及俯仰、侧倾、油耗、转速。</td></tr>
+      <tr><td>H</td><td>打开或关闭本手册。</td></tr>
+      <tr><td>C</td><td>追逐 / 保险杠 / 引擎盖相机。漂移时追逐机会侧滑并拉一点视野。</td></tr>
+      <tr><td>Tab</td><td>小地图在跟随与全图之间切换。</td></tr>
+      <tr><td>U</td><td>晴、黄昏、降雨、黄昏雨。黄昏和雨天会打开大灯、尾灯和车顶射灯。</td></tr>
+      <tr><td>1 – 5</td><td>传送：弹射直道、大弯漂移道、漂移广场、深泥沼泽、交叉轴岩攀。</td></tr>
+      <tr><td>N</td><td>检查点巡游 / 回到自由驾驶。</td></tr>
+      <tr><td>R</td><td>复位到弹射直道起点。</td></tr>
+      <tr><td>O</td><td>静音。</td></tr>
+      <tr><td>Esc</td><td>暂停，并可从菜单传送。</td></tr>
+    </table>
+    <p>大弯要漂起来：入弯点一下手刹，车尾出去之后松开，降挡并稳住油门，用方向反打保持车头指向。收油会很快被侧滑拖慢。干燥沥青留下黑印和白烟，砂石扬尘，泥地越压越深，过水会有阻力和水花。</p>
+    <button id="close-help" type="button">返回驾驶</button>
+  </div>
+</div>
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <h2>暂停</h2>
+    <p>区域传送</p>
+    <button type="button" data-tp="0">1 弹射直道</button>
+    <button type="button" data-tp="1">2 大弯漂移道</button>
+    <button type="button" data-tp="2">3 漂移广场</button>
+    <button type="button" data-tp="3">4 深泥沼泽</button>
+    <button type="button" data-tp="4">5 交叉轴岩攀</button>
+    <p><button id="resume" type="button">继续驾驶</button></p>
+  </div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="src/core.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/car.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
